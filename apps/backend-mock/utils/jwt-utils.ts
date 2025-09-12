@@ -5,7 +5,16 @@ import type { UserInfo } from './mock-data';
 import { getHeader } from 'h3';
 import jwt from 'jsonwebtoken';
 
-import { MOCK_USERS } from './mock-data';
+// User data interface for JWT (without password)
+export interface JWTUserData {
+  id: number;
+  username: string;
+  realName: string;
+  roles: string[];
+  homePath?: null | string;
+  avatar?: null | string;
+  email?: null | string;
+}
 
 // TODO: Replace with your own secret key
 const ACCESS_TOKEN_SECRET = 'access_token_secret';
@@ -16,11 +25,11 @@ export interface UserPayload extends UserInfo {
   exp: number;
 }
 
-export function generateAccessToken(user: UserInfo) {
+export function generateAccessToken(user: JWTUserData) {
   return jwt.sign(user, ACCESS_TOKEN_SECRET, { expiresIn: '7d' });
 }
 
-export function generateRefreshToken(user: UserInfo) {
+export function generateRefreshToken(user: JWTUserData) {
   return jwt.sign(user, REFRESH_TOKEN_SECRET, {
     expiresIn: '30d',
   });

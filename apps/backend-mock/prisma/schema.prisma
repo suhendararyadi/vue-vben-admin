@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int            @id @default(autoincrement())
+  username     String         @unique
+  password     String
+  realName     String
+  roles        String         // JSON string for SQLite compatibility
+  homePath     String?
+  avatar       String?
+  email        String?        @unique
+  phone        String?
+  status       Int            @default(1) // 1: active, 0: inactive
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  
+  // Relations
+  codes        UserCode[]
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model Menu {
+  id        Int      @id @default(autoincrement())
+  pid       Int?     // Parent ID
+  name      String
+  path      String?
+  component String?
+  type      String   // menu, catalog, button, link, embedded
+  status    Int      @default(1) // 1: active, 0: inactive
+  authCode  String?
+  icon      String?
+  meta      String?  // JSON string for SQLite compatibility
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Self-referencing relation for parent-child menus
+  parent   Menu?  @relation("MenuHierarchy", fields: [pid], references: [id])
+  children Menu[] @relation("MenuHierarchy")
+
+  @@map("menus")
+}
+
+model UserCode {
+  id       Int    @id @default(autoincrement())
+  userId   Int
+  code     String
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, code])
+  @@map("user_codes")
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("refresh_tokens")
+}
