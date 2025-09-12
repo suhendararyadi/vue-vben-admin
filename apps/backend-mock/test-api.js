@@ -253,4 +253,4 @@ async function runTests() {
 // Run tests
 runTests().catch(console.error);
 
-export { runTests, makeRequest };
+export { makeRequest, runTests };
